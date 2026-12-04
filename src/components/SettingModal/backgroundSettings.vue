@@ -85,95 +85,98 @@
                         <TabsContent value="local">
                             <Card class="py-3">
                                 <CardContent class="px-3">
-                                <FieldGroup>
-                                    <template v-if="tempConfig.currentBackground.useFileSystem">
-                                        <Field>
+                                    <FieldGroup>
+                                        <template v-if="tempConfig.currentBackground.useFileSystem">
+                                            <Field>
 
-                                            <Button v-if="hostAvailable" variant="outline"
-                                                class="block truncate w-full" @click="pickViaHost">
-                                                {{ selectedFileName ?? '选择文件' }}
-                                            </Button>
-
-                                            <z-filesystem v-else id="file" @open="handleFilesystem"
-                                                :openOpt="JSON.stringify(fileTypeOpt)"
-                                                style="width: 100%; overflow: hidden;">
-                                                <Button variant="outline" class="block truncate w-full">
-                                                        {{ selectedFileName ?? '选择文件' }}
+                                                <Button v-if="hostAvailable" variant="outline"
+                                                    class="block truncate w-full" @click="pickViaHost">
+                                                    {{ selectedFileName ?? '选择文件' }}
                                                 </Button>
-                                            </z-filesystem>
-                                               
-                                            <FieldDescription class="text-xs">
-                                                文件格式：{{ Object.values(acceptFile.image.accept).join('、') }}、
-                                                {{ Object.values(acceptFile.video.accept).join('、') }}
-                                            </FieldDescription>
 
-                                        </Field>
-                                    </template>
-                                    <template v-else>
-                                        <Field>
-                                            <Input id="picture" type="file"
-                                                :accept="Object.keys(acceptFile.image.accept).join(',')"
-                                                @change="handleFile" />
-                                            <FieldDescription class="text-xs">
-                                                文件格式：{{ Object.values(acceptFile.image.accept).join('、') }}
-                                            </FieldDescription>
-                                        </Field>
-                                    </template>
+                                                <z-filesystem v-else id="file" @open="handleFilesystem"
+                                                    :openOpt="JSON.stringify(fileTypeOpt)"
+                                                    style="width: 100%; overflow: hidden;">
+                                                    <Button variant="outline" class="block truncate w-full">
+                                                        {{ selectedFileName ?? '选择文件' }}
+                                                    </Button>
+                                                </z-filesystem>
 
-                                    <Field orientation="horizontal">
-                                        <Switch id="useFileSystem" v-model="tempConfig.currentBackground.useFileSystem"
-                                            @update:modelValue="onUseFileSystemChange" />
-                                        <FieldContent>
-                                            <FieldLabel for="useFileSystem">
-                                                使用新文件系统
+                                                <FieldDescription class="text-xs">
+                                                    文件格式：{{ Object.values(acceptFile.image.accept).join('、') }}、
+                                                    {{ Object.values(acceptFile.video.accept).join('、') }}
+                                                </FieldDescription>
+
+                                            </Field>
+                                        </template>
+                                        <template v-else>
+                                            <Field>
+                                                <Input id="picture" type="file"
+                                                    :accept="Object.keys(acceptFile.image.accept).join(',')"
+                                                    @change="handleFile" />
+                                                <FieldDescription class="text-xs">
+                                                    文件格式：{{ Object.values(acceptFile.image.accept).join('、') }}
+                                                </FieldDescription>
+                                            </Field>
+                                        </template>
+
+                                        <Field orientation="horizontal">
+                                            <Switch id="useFileSystem"
+                                                v-model="tempConfig.currentBackground.useFileSystem"
+                                                @update:modelValue="onUseFileSystemChange" />
+                                            <FieldContent>
+                                                <FieldLabel for="useFileSystem">
+                                                    使用新文件系统
+                                                    <TooltipProvider>
+                                                        <Tooltip>
+                                                            <TooltipTrigger as-child>
+                                                                <FlaskConical class="size-3" />
+                                                            </TooltipTrigger>
+                                                            <TooltipContent align="center">
+                                                                <p>实验功能，部分浏览器不支持。</p>
+                                                            </TooltipContent>
+                                                        </Tooltip>
+                                                    </TooltipProvider>
+                                                </FieldLabel>
+                                                <FieldDescription>
+                                                    开启后，背景将使用新的文件系统，支持本地图片或视频文件。但需要相应的读取权限，<b>如果未授权，将无法读取本地文件</b>。
+                                                    如果授权后任然无法读取文件，请关闭该功能。
+                                                </FieldDescription>
+
+                                            </FieldContent>
+                                            <template v-if="tempConfig.currentBackground.useFileSystem">
                                                 <TooltipProvider>
                                                     <Tooltip>
                                                         <TooltipTrigger as-child>
-                                                            <FlaskConical class="size-3" />
+                                                            <Button variant="outline"
+                                                                @click="needPermission">授权访问</Button>
                                                         </TooltipTrigger>
-                                                        <TooltipContent align="center">
-                                                            <p>实验功能，部分浏览器不支持。</p>
+                                                        <TooltipContent align="end" side="bottom">
+                                                            使用本地文件时，显示不正常请点击此按钮授权访问。<br />
+                                                            在选择文件后，点击本按钮<b>在浏览器弹出的窗口中选择“Allow visit every
+                                                                time”允许每次访问文件</b><br />
+                                                            成功授权访问后，页面会自动刷新。程序将能够访问您的文件系统，以获取背景文件。<br />
+                                                            文件将以只读方式访问，请确保您信任本程序，以避免潜在的安全风险。
                                                         </TooltipContent>
                                                     </Tooltip>
                                                 </TooltipProvider>
-                                            </FieldLabel>
-                                            <FieldDescription>
-                                                开启后，背景将使用新的文件系统，支持本地图片或视频文件。但需要相应的读取权限，<b>如果未授权，将无法读取本地文件</b>。
-                                                如果授权后任然无法读取文件，请关闭该功能。
-                                            </FieldDescription>
-                                            
-                                        </FieldContent>
-                                        <template v-if="tempConfig.currentBackground.useFileSystem">
-                                        <TooltipProvider>
-                                            <Tooltip>
-                                                <TooltipTrigger as-child>
-                                                    <Button variant="outline" @click="needPermission">授权访问</Button>
-                                                </TooltipTrigger>
-                                                <TooltipContent align="end" side="bottom">
-                                                    使用本地文件时，显示不正常请点击此按钮授权访问。<br />
-                                                    在选择文件后，点击本按钮<b>在浏览器弹出的窗口中选择“Allow visit every time”允许每次访问文件</b><br />
-                                                    成功授权访问后，页面会自动刷新。程序将能够访问您的文件系统，以获取背景文件。<br />
-                                                    文件将以只读方式访问，请确保您信任本程序，以避免潜在的安全风险。
-                                                </TooltipContent>
-                                            </Tooltip>
-                                        </TooltipProvider>
-                                        </template>
-                                    </Field>
-                                </FieldGroup>
+                                            </template>
+                                        </Field>
+                                    </FieldGroup>
                                 </CardContent>
                             </Card>
                         </TabsContent>
                         <TabsContent value="url">
                             <Card class="py-3">
                                 <CardContent class="px-3">
-                                <Field>
-                                    <Input id="url" type="text" placeholder="https://" @blur="handleUrl"
-                                        @focus="(e) => e.target.select()" :modelValue="urlValue" />
-                                    <FieldDescription class="text-xs">
-                                        文件格式：{{ Object.values(acceptFile.image.accept).join('、') }}、
-                                        {{ Object.values(acceptFile.video.accept).join('、') }}
-                                    </FieldDescription>
-                                </Field>
+                                    <Field>
+                                        <Input id="url" type="text" placeholder="https://" @blur="handleUrl"
+                                            @focus="(e) => e.target.select()" :modelValue="urlValue" />
+                                        <FieldDescription class="text-xs">
+                                            文件格式：{{ Object.values(acceptFile.image.accept).join('、') }}、
+                                            {{ Object.values(acceptFile.video.accept).join('、') }}
+                                        </FieldDescription>
+                                    </Field>
                                 </CardContent>
                             </Card>
                         </TabsContent>
@@ -369,8 +372,11 @@
 
                 <Field orientation="horizontal">
                     <FieldLabel for="opacity" class="whitespace-nowrap">透明度</FieldLabel>
-                    <Slider id="opacity" v-model="opacityValue" :min="0" :max="1" :step="0.01" @update:modelValue="handleOpacityValue" />
-                    <Input type="text" class="basis-20" v-model="opacityValue[0]" placeholder="" @update:modelValue="v=> {opacityValue[0]= v;handleOpacityValue([v])}"  @focus="($event) => $event.currentTarget.select()" />
+                    <Slider v-model="opacityValue" :min="0" :max="1" :step="0.01"
+                        @update:modelValue="handleOpacityValue" />
+                    <Input id="opacity" type="text" class="basis-20" v-model="opacityValue[0]" placeholder=""
+                        @update:modelValue="v => { opacityValue[0] = v; handleOpacityValue([v]) }"
+                        @focus="($event) => $event.currentTarget.select()" />
                 </Field>
 
                 <FieldSeparator />
@@ -382,12 +388,12 @@
                     <Switch id="mask" v-model="tempConfig.currentBackground.maskEnabled" />
                     <span :class="[{ 'text-muted-foreground': !tempConfig.currentBackground.maskEnabled }]">{{
                         maskValue[0]
-                    }}</span>
+                        }}</span>
                     <Slider :default-value="[0, 100]" v-model="maskValue" :min="0" :max="100" :step="1"
                         :disabled="!tempConfig.currentBackground.maskEnabled" @update:modelValue="handleMaskValue" />
                     <span :class="[{ 'text-muted-foreground': !tempConfig.currentBackground.maskEnabled }]">{{
                         maskValue[1]
-                    }}</span>
+                        }}</span>
 
 
                 </Field>
@@ -409,7 +415,7 @@
                         :disabled="tempConfig.currentBackground.muted" @update:modelValue="handleVolumeValue" />
                     <span :class="[{ 'text-muted-foreground': tempConfig.currentBackground.muted }]">{{
                         highPrecisionMul(volumeValue, 100)
-                    }}</span>
+                        }}</span>
 
                 </Field>
 
@@ -436,11 +442,24 @@
         <div class="flex-none sm:w-56">
             <div class="sm:sticky sm:top-0 flex flex-col gap-3">
 
-                <div class="text-sm">预览</div>
-                <div class="preview-wrapper border-border border rounded-md overflow-hidden">
-                    <Preview :source="tempConfig.currentBackground"></Preview>
+                <div class="flex justify-between text-sm">
+                    <div class="text-sm">预览</div>
+                    <z-screenfull target="#preview" :only-content="true">
+                        <TooltipProvider>
+                            <Tooltip>
+                                <TooltipTrigger as-child>
+                                    <Button size="xs" variant="outline">
+                                        <Expand />
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>全屏预览</TooltipContent>
+                            </Tooltip>
+                        </TooltipProvider>
+                    </z-screenfull>
                 </div>
-
+                <div class="preview-wrapper border-border border rounded-md overflow-hidden">
+                    <Preview id="preview" :source="tempConfig.currentBackground"></Preview>
+                </div>
 
             </div>
         </div>
@@ -452,7 +471,7 @@
 </template>
 
 <script setup>
-import { Plus, Trash, EllipsisVertical, Volume2, VolumeX, RefreshCw, ChevronDown, FlaskConical, Eye, EyeOff } from 'lucide-vue-next';
+import { Expand, Plus, Trash, EllipsisVertical, Volume2, VolumeX, RefreshCw, ChevronDown, FlaskConical, Eye, EyeOff } from 'lucide-vue-next';
 import { acceptFile, fit, position } from '@/services/mapping/config'
 import { useBackgroundStore } from '@/stores/background'
 import hostFS from '@/utils/host-fs'
@@ -513,7 +532,7 @@ const fileTypeOpt = {
                 ...acceptFile.video.accept,
             },
         },
-        
+
     ],
     excludeAcceptAllOption: true,
     multiple: false,
@@ -630,6 +649,6 @@ const onUseFileSystemChange = (value) => {
 
 <style scoped>
 .preview-wrapper {
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 100dvw / 100dvh;
 }
 </style>
