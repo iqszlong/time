@@ -403,3 +403,32 @@ export const fontEffects = {
         component: defineAsyncComponent(() => import('@/components/Timer/tpl/ledLight.vue')),
     }
 }
+// 遮罩图片
+export const maskImages = {
+    none: {
+        label: 'None',
+        'zh-CN': '无',
+        value: 'none',
+    },
+    linear: {
+        label: 'Linear',
+        'zh-CN': '线性',
+        value: 'linear',
+        style: 'linear-gradient(90deg,rgba(0, 0, 0, 0) var(--p1)%, rgba(0, 0, 0, 1) var(--p2)%)',
+        position: [0,100],
+    },
+    doubleLinear:{
+        label: 'Double Linear',
+        'zh-CN': '对称线性',
+        value: 'doubleLinear',
+        style: 'linear-gradient(90deg,rgba(0, 0, 0, 0) var(--p1)%, rgba(0, 0, 0, 1) var(--p2)%, rgba(0, 0, 0, 1) var(--p3)%, rgba(0, 0, 0, 0) var(--p4)%)',
+        position: [0,20,80,100],
+    },
+    radial: {
+        label: 'Radial',
+        'zh-CN': '径向',
+        value: 'radial',
+        style: 'radial-gradient(circle,rgba(0, 0, 0, 1) var(--p1)%, rgba(255, 255, 255, 0) var(--p2)%);',
+        position: [0,100],
+    }
+}
