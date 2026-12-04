@@ -649,6 +649,6 @@ const onUseFileSystemChange = (value) => {
 
 <style scoped>
 .preview-wrapper {
-    aspect-ratio: 100dvw / 100dvh;
+    aspect-ratio: 16 / 9;
 }
 </style>
