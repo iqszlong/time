@@ -31,6 +31,7 @@ export const useBackgroundStore = defineStore('background', () => {
     order: 0, // 背景排序
     viewSize: 0, // 视图大小,控制视图缩放
     rotate: "0deg", // 旋转角度deg
+    opacity: 1, // 透明度
   }
 
   const emptyData = {

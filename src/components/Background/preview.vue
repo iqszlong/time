@@ -143,6 +143,7 @@ watchEffect(() => {
     pointer-events: none;
     --object-view-box: inset(v-bind('source.viewSize'));
     rotate: v-bind('source.rotate');
+    opacity: v-bind('source.opacity');
 }
 
 .video {
@@ -155,5 +156,6 @@ watchEffect(() => {
     pointer-events: none;
     object-view-box: inset(v-bind('source.viewSize'));
     rotate: v-bind('source.rotate');
+    opacity: v-bind('source.opacity');
 }
 </style>

@@ -367,6 +367,14 @@
 
                 <FieldSeparator />
 
+                <Field orientation="horizontal">
+                    <FieldLabel for="opacity" class="whitespace-nowrap">透明度</FieldLabel>
+                    <Slider id="opacity" v-model="opacityValue" :min="0" :max="1" :step="0.01" @update:modelValue="handleOpacityValue" />
+                    <Input type="text" class="basis-20" v-model="opacityValue[0]" placeholder="" @update:modelValue="v=> {opacityValue[0]= v;handleOpacityValue([v])}"  @focus="($event) => $event.currentTarget.select()" />
+                </Field>
+
+                <FieldSeparator />
+
 
                 <Field orientation="horizontal">
                     <FieldLabel for="mask" class="whitespace-nowrap">背景遮挡</FieldLabel>
@@ -461,6 +469,7 @@ const emits = defineEmits(['changeTempConfig', 'handleNew', 'handleFile', 'handl
 const urlValue = ref('')
 const maskValue = ref([0, 1])
 const volumeValue = ref([0])
+const opacityValue = ref([1])
 const selectedFileName = ref(null)
 
 // 自己的宿主里由宿主弹文件对话框（宿主才拿得到绝对路径），
@@ -542,6 +551,7 @@ const init = () => {
     const { tempConfig } = props
     maskValue.value = [tempConfig.currentBackground.maskFrom, tempConfig.currentBackground.maskTo]
     volumeValue.value = [tempConfig.currentBackground.volume]
+    opacityValue.value = [tempConfig.currentBackground.opacity]
     if (tempConfig.currentBackground.sourceType === 'url') {
         urlValue.value = tempConfig.currentBackground.sourcePath
     }
@@ -567,6 +577,10 @@ const handleUrl = (e) => {
 }
 const handleMaskValue = (values) => {
     emits('handleMaskValue', values)
+}
+
+const handleOpacityValue = (value) => {
+    emits('handleOpacityValue', value)
 }
 
 const handleVolumeValue = (value) => {

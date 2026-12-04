@@ -215,7 +215,7 @@ const resetConfig = () => {
 }
 
 const initTempConfig = () => {
-    console.trace(config.value);
+    // console.trace(config.value);
     Object.assign(tempConfig.timerConfig, { ...config.value })
     Object.assign(tempConfig.backgroundConfigs, [...backgrounds.value])
     updateTempCurrentConfig(currentBackground.value)
@@ -223,7 +223,7 @@ const initTempConfig = () => {
 
 const updateTempCurrentConfig = (background) => {
     Object.assign(tempConfig.currentBackground, { ...background })
-    // console.log(tempConfig);
+    // console.log(tempConfig.currentBackground);
 }
 
 
@@ -339,6 +339,11 @@ const handleVolumeValue = (value) => {
     tempConfig.currentBackground.volume = value[0]
 }
 
+const handleOpacityValue = (value) => {
+    // console.log(value);
+    tempConfig.currentBackground.opacity = value[0]
+}
+
 const toggleMute = () => {
     tempConfig.currentBackground.muted = !tempConfig.currentBackground.muted
 }
@@ -401,6 +406,7 @@ const backgroundEventHandlers = {
     handleFilesystem,
     handleUrl,
     handleMaskValue,
+    handleOpacityValue,
     handleVolumeValue,
     toggleMute,
     handleReset: () => resetConfirm.value = true,
