@@ -372,7 +372,7 @@
 
                 <Field orientation="horizontal">
                     <FieldLabel for="opacity" class="whitespace-nowrap">透明度</FieldLabel>
-                    <Slider v-model="opacityValue" :min="0" :max="1" :step="0.01"
+                    <Slider :default-value="[1]" v-model="opacityValue" :min="0" :max="1" :step="0.01"
                         @update:modelValue="handleOpacityValue" />
                     <Input id="opacity" type="text" class="basis-20" v-model="opacityValue[0]" placeholder=""
                         @update:modelValue="v => { opacityValue[0] = v; handleOpacityValue([v]) }"
