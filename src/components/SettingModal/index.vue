@@ -11,7 +11,7 @@
                 @pointer-down-outside="event => handleClose(null, event)"
                 @interact-outside="event => event.preventDefault()">
 
-               
+
                 <DialogHeader class="px-4 pt-4 sr-only">
                     <DialogTitle>设置</DialogTitle>
                     <DialogDescription>
@@ -19,7 +19,7 @@
                     </DialogDescription>
                 </DialogHeader>
 
-                
+
 
                 <SidebarProvider defaultOpen class="setting-side-bar items-start [--sidebar-width:10rem]!">
                     <Sidebar collapsible="offcanvas">
@@ -141,7 +141,8 @@
 
                     </SidebarInset>
                 </SidebarProvider>
-                <Button variant="ghost" @click="handleClose(close)"  size="icon-sm" class="absolute right-2 top-2 opacity-70 transition-opacity hover:opacity-100">
+                <Button variant="ghost" @click="handleClose(close)" size="icon-sm"
+                    class="absolute right-2 top-2 opacity-70 transition-opacity hover:opacity-100">
                     <X />
                     <span class="sr-only">Close</span>
                 </Button>
@@ -153,13 +154,13 @@
 </template>
 
 <script setup>
-import { Settings2,X } from 'lucide-vue-next';
+import { Settings2, X } from 'lucide-vue-next';
 import { useMenuStore } from '@/stores/menu';
 import { useConfigStore } from '@/stores/config'
 import { useBackgroundStore } from '@/stores/background'
 import { toast } from 'vue-sonner'
 
-const { dayjs, isEqual, groupBy, omit, diffByKey } = utils
+const { dayjs, toJSONString, diffByKey } = utils
 const configStore = useConfigStore();
 const { updateConfig } = configStore
 const { config, defaultData: defaultConfig, videoPlay } = storeToRefs(configStore)
@@ -334,14 +335,28 @@ const handleMaskValue = (values) => {
     tempConfig.currentBackground.maskTo = values[1]
 }
 
-const handleVolumeValue = (value) => {
-    // console.log(value);
-    tempConfig.currentBackground.volume = value[0]
+const handleMaskImageValue = (value) => {
+    tempConfig.currentBackground.maskImage = value
 }
 
-const handleOpacityValue = (value) => {
+const handleMaskImageStyle = (style) => {
+    // console.log(style);
+    tempConfig.currentBackground.maskImageStyle = style
+}
+
+const handleMaskImagePositionValue = (values) => {
     // console.log(value);
-    tempConfig.currentBackground.opacity = value[0]
+    tempConfig.currentBackground.maskImagePosition = toJSONString(values)
+}
+
+const handleVolumeValue = (values) => {
+    // console.log(value);
+    tempConfig.currentBackground.volume = values[0]
+}
+
+const handleOpacityValue = (values) => {
+    // console.log(value);
+    tempConfig.currentBackground.opacity = values[0]
 }
 
 const toggleMute = () => {
@@ -406,6 +421,9 @@ const backgroundEventHandlers = {
     handleFilesystem,
     handleUrl,
     handleMaskValue,
+    handleMaskImageValue,
+    handleMaskImageStyle,
+    handleMaskImagePositionValue,
     handleOpacityValue,
     handleVolumeValue,
     toggleMute,

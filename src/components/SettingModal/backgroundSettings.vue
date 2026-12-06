@@ -394,8 +394,25 @@
                     <span :class="[{ 'text-muted-foreground': !tempConfig.currentBackground.maskEnabled }]">{{
                         maskValue[1]
                         }}</span>
+                </Field>
 
+                <FieldSeparator />
 
+                <Field orientation="horizontal">
+                    <FieldLabel for="maskImage" class="whitespace-nowrap">内容遮罩</FieldLabel>
+                    <Select default-value="none" v-model="maskImageValue" @update:modelValue="handlerMaskImageValue">
+                        <SelectTrigger id="maskImage">
+                            <SelectValue placeholder="" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem v-for="item in maskImageOptions" :key="item.value" :value="item.value">
+                                {{ item.label }}
+                            </SelectItem>
+                        </SelectContent>
+                    </Select>
+                    <Slider :disabled="maskImageValue == 'none'" :default-value="maskImageDefaulPositionValue"
+                        v-model="maskImagePositionValue" :min="0" :max="100" :step="1"
+                        @update:modelValue="handlerMaskImagePositionValue" />
                 </Field>
 
                 <FieldSeparator />
@@ -472,21 +489,24 @@
 
 <script setup>
 import { Expand, Plus, Trash, EllipsisVertical, Volume2, VolumeX, RefreshCw, ChevronDown, FlaskConical, Eye, EyeOff } from 'lucide-vue-next';
-import { acceptFile, fit, position } from '@/services/mapping/config'
+import { acceptFile, fit, position, maskImages } from '@/services/mapping/config'
 import { useBackgroundStore } from '@/stores/background'
 import hostFS from '@/utils/host-fs'
 import { toast } from 'vue-sonner'
 const backgroundStore = useBackgroundStore()
 const { verifyPermission, getFileURL } = backgroundStore
-const { currentBackgroundId, total, isFilePicker } = storeToRefs(backgroundStore)
-const { zhDayTime, highPrecisionMul } = utils
+const { currentBackgroundId, currentBackground, total, isFilePicker } = storeToRefs(backgroundStore)
+const { zhDayTime, highPrecisionMul, toStringJSON } = utils
 const props = defineProps({
     tempConfig: { type: Object, required: true },
 })
-const emits = defineEmits(['changeTempConfig', 'handleNew', 'handleFile', 'handleFilesystem', 'handleUrl', 'handleMaskValue', 'handleVolumeValue', 'toggleMute', 'handleReset', 'handleDelete'])
+const emits = defineEmits(['changeTempConfig', 'handleNew', 'handleFile', 'handleFilesystem', 'handleUrl', 'handleMaskValue', 'handleMaskImageValue', 'handleMaskImageStyle', 'handleMaskImagePositionValue', 'handleVolumeValue', 'toggleMute', 'handleReset', 'handleDelete'])
 
 const urlValue = ref('')
 const maskValue = ref([0, 1])
+const maskImageValue = ref('none')
+const maskImagePositionValue = ref(null)
+const maskImageDefaulPositionValue = ref([0, 100])
 const volumeValue = ref([0])
 const opacityValue = ref([1])
 const selectedFileName = ref(null)
@@ -555,6 +575,17 @@ const postionOptions = computed(() => {
     })
 })
 
+const maskImageOptions = computed(() => {
+    return Object.keys(maskImages).map(key => {
+        return {
+            label: maskImages[key]['zh-CN'],
+            value: maskImages[key].value,
+            style: maskImages[key].style,
+            defaultPosition: maskImages[key].defaultPosition
+        }
+    })
+})
+
 onMounted(() => {
     // console.log('backgroundSettings mounted');
     init()
@@ -571,6 +602,8 @@ const init = () => {
     maskValue.value = [tempConfig.currentBackground.maskFrom, tempConfig.currentBackground.maskTo]
     volumeValue.value = [tempConfig.currentBackground.volume]
     opacityValue.value = [tempConfig.currentBackground.opacity]
+    maskImageValue.value = tempConfig.currentBackground.maskImage
+    maskImagePositionValue.value = tempConfig.currentBackground.maskImagePosition ? toStringJSON(tempConfig.currentBackground.maskImagePosition) : null
     if (tempConfig.currentBackground.sourceType === 'url') {
         urlValue.value = tempConfig.currentBackground.sourcePath
     }
@@ -598,12 +631,29 @@ const handleMaskValue = (values) => {
     emits('handleMaskValue', values)
 }
 
-const handleOpacityValue = (value) => {
-    emits('handleOpacityValue', value)
+const handlerMaskImageValue = (value) => {
+    const item = maskImageOptions.value.find(item => item.value === value)
+    maskImageDefaulPositionValue.value = item.defaultPosition
+    // console.log(value,tempConfig.currentBackground.maskImage)
+    // 如果和之前保存的值相同 则读取数据库中存储的值 反之则使用默认值
+    maskImagePositionValue.value = value === currentBackground.value.maskImage ? toStringJSON(currentBackground.value.maskImagePosition) : item.defaultPosition
+    // console.log(maskImagePositionValue.value)
+    emits('handleMaskImageValue', value)
+    emits('handleMaskImageStyle', item.style)
+    emits('handleMaskImagePositionValue', maskImagePositionValue.value)
 }
 
-const handleVolumeValue = (value) => {
-    emits('handleVolumeValue', value)
+const handlerMaskImagePositionValue = (values) => {
+    // console.log(value)
+    emits('handleMaskImagePositionValue', values)
+}
+
+const handleOpacityValue = (values) => {
+    emits('handleOpacityValue', values)
+}
+
+const handleVolumeValue = (values) => {
+    emits('handleVolumeValue', values)
 }
 
 const toggleMute = () => {

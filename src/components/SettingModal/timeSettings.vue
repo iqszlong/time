@@ -35,7 +35,7 @@
                                 <span>像素</span>
                             </Badge>
                         </FieldLabel>
-                        <Slider id="fontSizeScale" v-model="fontSizeScale" :max="50" :min="-30" :step="1"
+                        <Slider id="fontSizeScale" :default-value="[0]" v-model="fontSizeScale" :max="50" :min="-30" :step="1"
                             @update:modelValue="handleScaleValue" />
 
                     </Field>
@@ -50,7 +50,7 @@
                 <div class="flex-[1_1_250px]">
                     <Field>
                         <FieldLabel for="fontStyle">时间字体</FieldLabel>
-                        <Select id="fontStyle" v-model="tempConfig.timerConfig.timeFontFamily">
+                        <Select id="fontStyle" default-value="default" v-model="tempConfig.timerConfig.timeFontFamily">
                             <SelectTrigger class="w-full">
                                 <SelectValue placeholder="Select a style" class="w-[80%] truncate" />
                             </SelectTrigger>
@@ -67,7 +67,7 @@
                 <div class="flex-[1_1_250px]">
                     <Field>
                         <FieldLabel for="fontEffect">时间字体效果</FieldLabel>
-                        <Select id="fontEffect" v-model="tempConfig.timerConfig.timeFontEffect">
+                        <Select id="fontEffect" default-value="default" v-model="tempConfig.timerConfig.timeFontEffect">
                             <SelectTrigger class="w-full">
                                 <SelectValue placeholder="Select a style" class="w-[80%] truncate" />
                             </SelectTrigger>

@@ -6,11 +6,12 @@
             '--content-fit': 'cover'
         }">
         <template v-if="isImg(source.filename)">
-            <z-img :src="pathReplace(source.sourcePath)" class="img" lazy></z-img>
+            <z-img :src="pathReplace(source.sourcePath)" class="img" lazy :style="[positionVars, maskStyle]"></z-img>
         </template>
         <template v-if="isAssetTypeAnVideo(fileExt(source.filename))">
             <video ref="videoDom" :src="pathReplace(source.sourcePath)" loop class="video" @loadeddata="autoplay"
-                @playing="changeState" @play="changeState" @pause="changeState"></video>
+                @playing="changeState" @play="changeState" @pause="changeState"
+                :style="[positionVars, maskStyle]"></video>
         </template>
     </z-bg>
 </template>
@@ -32,11 +33,26 @@ const props = defineProps({
     }
 })
 
-const { fileExt, isAssetTypeAnImage, isAssetTypeAnVideo, pathReplace, highPrecisionAdd, highPrecisionReduce, highPrecisionMul, highPrecisionDiv } = utils
+const { fileExt, isAssetTypeAnImage, isAssetTypeAnVideo, pathReplace, highPrecisionAdd, highPrecisionReduce, highPrecisionMul, highPrecisionDiv, toStringJSON } = utils
 
 const videoDom = ref(null);
 const videoState = ref('idle');
 
+const positionVars = computed(() => {
+    const list = toStringJSON(props.source?.maskImagePosition ?? '[]')
+    const vars = {}
+    list.forEach((val, i) => {
+        // 数字补 %,字符串原样保留（也允许传 '50%'、'120px' 这种）
+        vars[`--p${i}`] = typeof val === 'number' ? `${val}%` : String(val)
+    })
+    return vars
+})
+
+const maskStyle = computed(() => {
+    const v = props.source?.maskImageStyle
+    if (!v || v === 'none') return {}
+    return { maskImage: v, WebkitMaskImage: v }
+})
 
 function changeState(e) {
     videoState.value = e.type;
@@ -144,6 +160,7 @@ watchEffect(() => {
     --object-view-box: inset(v-bind('source.viewSize'));
     rotate: v-bind('source.rotate');
     opacity: v-bind('source.opacity');
+    mask-mode: luminance;
 }
 
 .video {
@@ -157,5 +174,6 @@ watchEffect(() => {
     object-view-box: inset(v-bind('source.viewSize'));
     rotate: v-bind('source.rotate');
     opacity: v-bind('source.opacity');
+    mask-mode: luminance;
 }
 </style>

@@ -32,6 +32,9 @@ export const useBackgroundStore = defineStore('background', () => {
     viewSize: 0, // 视图大小,控制视图缩放
     rotate: "0deg", // 旋转角度deg
     opacity: 1, // 透明度
+    maskImage: "none", // 遮罩图片
+    maskImageStyle: "none", // 遮罩样式
+    maskImagePosition: null, // 遮罩滑块位置
   }
 
   const emptyData = {
