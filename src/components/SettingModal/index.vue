@@ -345,7 +345,7 @@ const handleMaskImageStyle = (style) => {
 }
 
 const handleMaskImagePositionValue = (values) => {
-    // console.log(value);
+    // console.log(values);
     tempConfig.currentBackground.maskImagePosition = toJSONString(values)
 }
 

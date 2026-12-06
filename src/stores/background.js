@@ -34,7 +34,7 @@ export const useBackgroundStore = defineStore('background', () => {
     opacity: 1, // 透明度
     maskImage: "none", // 遮罩图片
     maskImageStyle: "none", // 遮罩样式
-    maskImagePosition: null, // 遮罩滑块位置
+    maskImagePosition: '[]', // 遮罩滑块位置
   }
 
   const emptyData = {

@@ -39,7 +39,8 @@ const videoDom = ref(null);
 const videoState = ref('idle');
 
 const positionVars = computed(() => {
-    const list = toStringJSON(props.source?.maskImagePosition ?? '[]')
+    // console.log(props.source.maskImagePosition)
+    const list = toStringJSON(props.source?.maskImagePosition)
     const vars = {}
     list.forEach((val, i) => {
         // 数字补 %,字符串原样保留（也允许传 '50%'、'120px' 这种）

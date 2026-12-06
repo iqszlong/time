@@ -10,12 +10,19 @@ const tabelStores = {
 };
 
 export const db = new Dexie(databaseName);
-db.version(databaseVersion).stores(tabelStores).upgrade(trans => {
+db.version(2).stores(tabelStores).upgrade(trans => {
     return trans.config.toCollection().modify(configItem => {
         configItem.timeFontFamily = 'default';
         configItem.timeFontSizeScale = 0;
         configItem.timeFontEffect = 'default';
         configItem.timePosition = 'bottom-center';
+    });
+})
+db.version(databaseVersion).stores(tabelStores).upgrade(trans => {
+    return trans.config.toCollection().modify(configItem => {
+        configItem.maskImage = 'none';
+        configItem.maskImageStyle = 'none';
+        configItem.maskImagePosition = '[]';
     });
 });
 
