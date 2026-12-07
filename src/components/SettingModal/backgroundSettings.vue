@@ -65,8 +65,7 @@
                         </SelectTrigger>
                         <SelectContent>
                             <template v-for="item in tempConfig.backgroundConfigs" :key="item.id">
-                                <SelectItem :value="item.id">{{ item.filename }}
-                                </SelectItem>
+                                <SelectItem :value="item.id" :class="[{'opacity-50':!item.visible}]">{{ item.filename }}</SelectItem>
                             </template>
                         </SelectContent>
                     </Select>
